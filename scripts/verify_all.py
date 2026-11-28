@@ -9,6 +9,7 @@ sys.dont_write_bytecode = True
 import argparse
 import datetime
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -445,22 +446,21 @@ def run_footprint_stage(stage, root):
     }
 
 
+def _release_preflight_module():
+    path = os.path.join(HERE, "release_preflight.py")
+    if not os.path.isfile(path) or os.path.islink(path):
+        raise VerificationError("release preflight module is missing or linked")
+    spec = importlib.util.spec_from_file_location("_sdlc_verify_release_preflight", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def input_hashes(root):
-    root = os.path.realpath(os.path.abspath(root))
-    relative_paths = []
-    for directory, suffix in (("scripts", ".py"), ("tests", ".py")):
-        base = os.path.join(root, directory)
-        relative_paths.extend(
-            "%s/%s" % (directory, name)
-            for name in sorted(os.listdir(base))
-            if name.endswith(suffix) and os.path.isfile(os.path.join(base, name)))
-    relative_paths.extend(
-        "skills/%s/SKILL.md" % skill_id for skill_id in sorted(SKILL_IDS))
-    hashes = {}
-    for relative in relative_paths:
-        with open(os.path.join(root, relative.replace("/", os.sep)), "rb") as handle:
-            hashes[relative] = _sha256(handle.read().replace(b"\r\n", b"\n"))
-    return hashes
+    try:
+        return _release_preflight_module().release_inputs(root)
+    except (OSError, ValueError) as exc:
+        raise VerificationError("cannot hash release inputs: %s" % exc) from exc
 
 
 def environment_info():

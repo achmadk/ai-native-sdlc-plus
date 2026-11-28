@@ -2,6 +2,7 @@
 
 import email
 import datetime
+import hashlib
 import importlib.util
 import json
 import os
@@ -12,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 
 sys.dont_write_bytecode = True
@@ -230,6 +232,8 @@ class ChangelogContract(unittest.TestCase):
         self.assertIn("0.3.0", readme)
         self.assertIn("unreleased", readme)
         self.assertIn("explicit tag authorization", readme)
+        self.assertIn("release_preflight.py", readme)
+        self.assertIn("evidence-only", readme)
 
     def test_unmarked_patch_history_is_preserved(self):
         notes = (ROOT / "PATCH-NOTES.md").read_text(encoding="utf-8")
@@ -237,6 +241,339 @@ class ChangelogContract(unittest.TestCase):
                          "368 tests (ResourceWarning as error)", "255 unit/integration tests",
                          "112 of 112 non-equivalent hand-picked mutants killed"):
             self.assertIn(original, notes)
+
+
+class ReleasePreflightContract(unittest.TestCase):
+    """Release preflight is fixed, offline, fail-closed, and never tags by itself."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="sdlc-release-preflight-")
+        self.addCleanup(self.temp.cleanup)
+        self.work = Path(self.temp.name)
+
+    def module(self):
+        path = ROOT / "scripts" / "release_preflight.py"
+        self.assertTrue(path.is_file(), "release preflight module is missing")
+        spec = importlib.util.spec_from_file_location("release_preflight_under_test", str(path))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def git(self, root, *args, check=True):
+        return subprocess.run(["git", "-C", str(root)] + list(args), stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, text=True, check=check)
+
+    def command(self, script, *args, cwd=None):
+        return subprocess.run(
+            [sys.executable, "-I", "-B", str(script)] + [str(arg) for arg in args],
+            cwd=str(cwd or self.work), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, encoding="utf-8", errors="replace", timeout=120,
+        )
+
+    def commit(self, root, message):
+        self.git(root, "add", "-A")
+        self.git(root, "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                 "commit", "-q", "-m", message)
+        return self.git(root, "rev-parse", "HEAD").stdout.strip()
+
+    def receipt_for(self, root, tested_sha):
+        module = self.module()
+        return {
+            "schema_version": 1, "generated_at": "2026-11-29T00:00:00Z", "tested_sha": tested_sha,
+            "tree_state": "clean", "changed_paths": [], "environment": {"python": "3.8.0"},
+            "input_hashes": module.release_inputs(str(root)),
+            "stages": [{"name": "unit", "status": "pass", "exit_code": 0, "duration_ms": 1,
+                        "counts": {"tests": 1}, "limitations": []}],
+            "footprint": {}, "overall_status": "pass",
+        }
+
+    def make_repo(self):
+        root = self.work / "repo"
+        (root / "scripts").mkdir(parents=True)
+        (root / "tests").mkdir()
+        (root / "evals" / "results").mkdir(parents=True)
+        (root / "scripts" / "version.py").write_text('VERSION = "0.3.0"\n', encoding="utf-8")
+        (root / "scripts" / "app.py").write_text("VALUE = 1\n", encoding="utf-8")
+        (root / "scripts" / "install-manifest.json").write_text(json.dumps({
+            "version": 1,
+            "files": [
+                {"source": "scripts/app.py", "destination": "scripts/app.py", "mode": "0644"},
+                {"source": "scripts/version.py", "destination": "scripts/version.py", "mode": "0644"},
+                {"source": "scripts/install-manifest.json", "destination": "scripts/install-manifest.json", "mode": "0644"},
+            ],
+        }, indent=2) + "\n", encoding="utf-8")
+        (root / "AGENTS.md").write_text("# Fixture policy\n", encoding="utf-8")
+        (root / "LICENSE").write_text("MIT\n", encoding="utf-8")
+        (root / "tests" / "test_fixture.py").write_text("def test_ok():\n    assert True\n", encoding="utf-8")
+        (root / "CHANGELOG.md").write_text(
+            "# CHANGELOG\n\n## 0.3.0 (Unreleased)\n\n- Candidate work.\n\n"
+            "## 0.1.1 (2026-10-02)\n\n- Previous release.\n", encoding="utf-8")
+        (root / "README.md").write_text("# Fixture\n", encoding="utf-8")
+        self.git(root, "init", "-q")
+        self.git(root, "config", "user.name", "Test")
+        self.git(root, "config", "user.email", "test@example.invalid")
+        base = self.commit(root, "verified source")
+        receipt = self.receipt_for(root, base)
+        receipt_path = root / "evals" / "results" / "latest.json"
+        receipt_path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+        candidate = self.commit(root, "evidence only")
+        return root, base, candidate, receipt_path
+
+    def test_clean_candidate_and_ancestor_receipt_accept_evidence_only_delta(self):
+        module = self.module()
+        root, base, candidate, receipt_path = self.make_repo()
+        provenance = module.validate_candidate(str(root), candidate)
+        self.assertTrue(provenance["clean"])
+        self.assertEqual(provenance["candidate_sha"], candidate)
+        validated = module.validate_receipt(str(root), str(receipt_path), candidate)
+        self.assertEqual(validated["tested_sha"], base)
+        self.assertEqual(validated["changed_paths"], ["evals/results/latest.json"])
+
+        (root / "untracked.txt").write_text("dirty\n", encoding="utf-8")
+        with self.assertRaisesRegex(module.PreflightError, "clean"):
+            module.validate_candidate(str(root), candidate)
+        (root / "untracked.txt").unlink()
+
+        (root / "scripts" / "app.py").write_text("VALUE = 2\n", encoding="utf-8")
+        self.commit(root, "unverified source change")
+        with self.assertRaises(module.PreflightError):
+            module.validate_receipt(str(root), str(receipt_path), candidate)
+
+        forged = self.receipt_for(root, base)
+        receipt_path.write_text(json.dumps(forged), encoding="utf-8")
+        candidate = self.commit(root, "receipt rewritten without reverification")
+        with self.assertRaisesRegex(module.PreflightError, "non-evidence"):
+            module.validate_receipt(str(root), str(receipt_path), candidate)
+
+    def test_release_inputs_cover_all_shipped_resources_policy_and_tests(self):
+        module = self.module()
+        inputs = module.release_inputs(str(ROOT))
+        manifest = json.loads((ROOT / "scripts" / "install-manifest.json").read_text(encoding="utf-8"))
+        for item in manifest["files"]:
+            self.assertIn(item["source"], inputs)
+        for required in ("AGENTS.md", "LICENSE", "tests/test_release_hygiene.py",
+                         "scripts/release_preflight.py", "scripts/verify_all.py"):
+            self.assertIn(required, inputs)
+        from scripts import verify_all
+        self.assertEqual(verify_all.input_hashes(str(ROOT)), inputs)
+
+    def test_receipt_must_cover_every_input_and_be_ancestor_of_candidate(self):
+        module = self.module()
+        root, base, candidate, receipt_path = self.make_repo()
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+
+        missing = json.loads(json.dumps(receipt))
+        missing["input_hashes"].pop("scripts/app.py")
+        receipt_path.write_text(json.dumps(missing), encoding="utf-8")
+        with self.assertRaisesRegex(module.PreflightError, "scripts/app.py"):
+            module.validate_receipt(str(root), str(receipt_path), candidate)
+
+        extra = json.loads(json.dumps(receipt))
+        extra["input_hashes"]["scripts/unshipped.py"] = "0" * 64
+        receipt_path.write_text(json.dumps(extra), encoding="utf-8")
+        with self.assertRaisesRegex(module.PreflightError, "scripts/unshipped.py"):
+            module.validate_receipt(str(root), str(receipt_path), candidate)
+
+        stale = json.loads(json.dumps(receipt))
+        stale["input_hashes"]["scripts/app.py"] = "0" * 64
+        receipt_path.write_text(json.dumps(stale), encoding="utf-8")
+        with self.assertRaisesRegex(module.PreflightError, "scripts/app.py"):
+            module.validate_receipt(str(root), str(receipt_path), candidate)
+
+        tree = self.git(root, "rev-parse", "HEAD^{tree}").stdout.strip()
+        orphan = subprocess.check_output(
+            ["git", "-C", str(root), "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+             "commit-tree", tree, "-m", "orphan"], text=True).strip()
+        unrelated = json.loads(json.dumps(receipt))
+        unrelated["tested_sha"] = orphan
+        receipt_path.write_text(json.dumps(unrelated), encoding="utf-8")
+        with self.assertRaisesRegex(module.PreflightError, "ancestor"):
+            module.validate_receipt(str(root), str(receipt_path), candidate)
+
+        head = self.git(root, "rev-parse", "HEAD").stdout.strip()
+        fresh = self.receipt_for(root, head)
+        receipt_path.write_text(json.dumps(fresh), encoding="utf-8")
+        policy = root / "AGENTS.md"
+        policy.write_text("# Changed policy\n", encoding="utf-8")
+        with self.assertRaisesRegex(module.PreflightError, "AGENTS.md"):
+            module.validate_receipt(str(root), str(receipt_path), head)
+        policy.write_text("# Fixture policy\n", encoding="utf-8")
+        manifest = root / "scripts" / "install-manifest.json"
+        original_manifest = manifest.read_text(encoding="utf-8")
+        manifest.write_text(original_manifest.replace('"0644"', '"0755"', 1), encoding="utf-8")
+        with self.assertRaisesRegex(module.PreflightError, "install-manifest.json"):
+            module.validate_receipt(str(root), str(receipt_path), head)
+        manifest.write_text(original_manifest, encoding="utf-8")
+
+    def test_version_and_changelog_identity_must_agree(self):
+        module = self.module()
+        self.assertEqual(module.validate_version(str(ROOT)), EXPECTED_VERSION)
+        candidate = module.validate_changelog(str(ROOT), EXPECTED_VERSION)
+        self.assertEqual(candidate["status"], "unreleased")
+        self.assertEqual(candidate["version"], EXPECTED_VERSION)
+
+        root = self.work / "identity"
+        (root / "scripts").mkdir(parents=True)
+        (root / "scripts" / "version.py").write_text('VERSION = "0.2.0"\n', encoding="utf-8")
+        (root / "CHANGELOG.md").write_text(
+            "# CHANGELOG\n\n## 0.3.0 (Unreleased)\n\n- Candidate.\n", encoding="utf-8")
+        self.assertEqual(module.validate_version(str(root)), "0.2.0")
+        with self.assertRaisesRegex(module.PreflightError, "changelog"):
+            module.validate_changelog(str(root), "0.2.0")
+
+        (root / "CHANGELOG.md").write_text(
+            "# CHANGELOG\n\n## 0.3.0 (Unreleased)\n\n- One.\n\n## 0.3.0 (Unreleased)\n\n- Two.\n",
+            encoding="utf-8")
+        with self.assertRaisesRegex(module.PreflightError, "duplicate"):
+            module.validate_changelog(str(root), "0.3.0")
+
+    def test_required_native_levels_must_all_pass_and_bind_to_the_candidate(self):
+        module = self.module()
+        profiles = {}
+        for profile in ("claude", "cursor", "copilot", "codex", "gemini", "opencode", "kilo"):
+            required = [1, 2, 3] if profile in ("claude", "opencode") else [1, 2]
+            profiles[profile] = {
+                "required_levels": required,
+                "identity": {"client_id": profile, "surface": profile + "-surface",
+                             "version": "1.0.0", "platform": "linux"},
+                "levels": {str(level): {"status": "pass", "evidence_ids": ["%s-%d" % (profile, level)]}
+                           for level in (1, 2, 3)},
+            }
+        replayed = {"version": 1, "registration_id": "fixture", "candidate_sha": "a" * 40,
+                    "profiles": profiles, "results": [], "complete": True}
+        accepted = module.validate_native_replay(replayed, "a" * 40)
+        self.assertTrue(accepted["complete"])
+
+        profiles["kilo"]["levels"]["2"]["status"] = "unverified"
+        replayed["complete"] = False
+        with self.assertRaisesRegex(module.PreflightError, "kilo.*2"):
+            module.validate_native_replay(replayed, "a" * 40)
+
+        replayed["complete"] = True
+        profiles["kilo"]["levels"]["2"]["status"] = "pass"
+        with self.assertRaisesRegex(module.PreflightError, "candidate"):
+            module.validate_native_replay(replayed, "b" * 40)
+
+    def test_artifact_metadata_record_and_reproducible_members_are_checked(self):
+        module = self.module()
+        first = self.work / "first"
+        second = self.work / "second"
+        for output in (first, second):
+            result = self.command(BUILD_WHEEL, "--source-root", ROOT, "--out-dir", output)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        wheel = next(first.glob("*.whl"))
+        rebuilt = next(second.glob("*.whl"))
+        inspected = module.inspect_wheel(str(wheel), EXPECTED_VERSION)
+        self.assertEqual(inspected["filename"], "ai_native_sdlc_plus-0.3.0-py3-none-any.whl")
+        self.assertEqual(inspected["sha256"], hashlib.sha256(wheel.read_bytes()).hexdigest())
+        self.assertNotIn("tests/test_release_hygiene.py", inspected["members"])
+        self.assertNotIn("evals/results/latest.json", inspected["members"])
+        self.assertNotIn("_sdlc_runtime/scripts/agent_reach.py", inspected["members"])
+        self.assertNotIn("_sdlc_runtime/scripts/release_preflight.py", inspected["members"])
+        compared = module.compare_wheels(str(wheel), str(rebuilt))
+        self.assertTrue(compared["reproducible"])
+        self.assertEqual(compared["sha256"], inspected["sha256"])
+
+        record = {"version": 1, "product_version": EXPECTED_VERSION, "filename": inspected["filename"],
+                  "sha256": inspected["sha256"], "members_sha256": inspected["members_sha256"],
+                  "smoke": {"installed": True, "entry_point": True, "record_integrity": True}}
+        record_path = self.work / "release-artifact.json"
+        record_path.write_text(json.dumps(record), encoding="utf-8")
+        self.assertEqual(module.validate_artifact(str(wheel), EXPECTED_VERSION, str(record_path))["sha256"],
+                         inspected["sha256"])
+        record["sha256"] = "0" * 64
+        record_path.write_text(json.dumps(record), encoding="utf-8")
+        with self.assertRaisesRegex(module.PreflightError, "sha256"):
+            module.validate_artifact(str(wheel), EXPECTED_VERSION, str(record_path))
+
+        tampered = self.work / "tampered" / wheel.name
+        tampered.parent.mkdir()
+        with zipfile.ZipFile(wheel) as source, zipfile.ZipFile(tampered, "w") as destination:
+            for item in source.infolist():
+                destination.writestr(item, source.read(item.filename))
+            destination.writestr("tests/test_hidden.py", "hidden\n")
+        with self.assertRaises(module.PreflightError):
+            module.inspect_wheel(str(tampered), EXPECTED_VERSION)
+
+        missing_version = self.work / "missing-version" / wheel.name
+        missing_version.parent.mkdir()
+        with zipfile.ZipFile(wheel) as source, zipfile.ZipFile(missing_version, "w") as destination:
+            for item in source.infolist():
+                if item.filename != "_sdlc_runtime/scripts/version.py":
+                    destination.writestr(item, source.read(item.filename))
+        with self.assertRaisesRegex(module.PreflightError, "version resource"):
+            module.inspect_wheel(str(missing_version), EXPECTED_VERSION)
+
+    def test_tag_absence_collision_and_authorization_fail_closed(self):
+        module = self.module()
+        root, _, candidate, _ = self.make_repo()
+        self.assertEqual(module.validate_tag(str(root), EXPECTED_VERSION, candidate)["state"], "absent")
+        self.git(root, "tag", "-a", "v0.3.0", "-m", "collision")
+        with self.assertRaisesRegex(module.PreflightError, "already exists"):
+            module.validate_tag(str(root), EXPECTED_VERSION, candidate)
+        self.git(root, "tag", "-d", "v0.3.0")
+
+        with self.assertRaisesRegex(module.PreflightError, "authorization"):
+            module.plan_tag(str(root), EXPECTED_VERSION, candidate, None)
+        authorization = self.work / "tag-authorization.json"
+        authorization.write_text(json.dumps({
+            "tag_name": "v0.3.0", "candidate_sha": "0" * 40, "approved_by": "Fixture Owner",
+        }), encoding="utf-8")
+        with self.assertRaisesRegex(module.PreflightError, "candidate"):
+            module.plan_tag(str(root), EXPECTED_VERSION, candidate, str(authorization))
+        authorization.write_text(json.dumps({
+            "tag_name": "v0.3.0", "candidate_sha": candidate, "approved_by": "Fixture Owner",
+        }), encoding="utf-8")
+        planned = module.plan_tag(str(root), EXPECTED_VERSION, candidate, str(authorization))
+        self.assertIn("git", planned["command"])
+        self.assertIn("v0.3.0", planned["command"])
+        self.assertEqual(self.git(root, "tag", "--list", "v0.3.0").stdout.strip(), "")
+
+    def test_preflight_reports_pass_offline_and_does_not_create_a_tag(self):
+        module = self.module()
+        root, _, candidate, receipt_path = self.make_repo()
+        output = self.work / "wheel"
+        result = self.command(BUILD_WHEEL, "--source-root", ROOT, "--out-dir", output)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        wheel = next(output.glob("*.whl"))
+        inspected = module.inspect_wheel(str(wheel), EXPECTED_VERSION)
+        artifact = root / "evals" / "agent-reach" / "release-artifact.json"
+        artifact.parent.mkdir(parents=True)
+        artifact.write_text(json.dumps({
+            "version": 1, "product_version": EXPECTED_VERSION, "filename": inspected["filename"],
+            "sha256": inspected["sha256"], "members_sha256": inspected["members_sha256"],
+            "smoke": {"installed": True, "entry_point": True, "record_integrity": True},
+        }), encoding="utf-8")
+        candidate = self.commit(root, "release artifact evidence")
+        profiles = {}
+        for profile in ("claude", "cursor", "copilot", "codex", "gemini", "opencode", "kilo"):
+            required = [1, 2, 3] if profile in ("claude", "opencode") else [1, 2]
+            profiles[profile] = {
+                "required_levels": required,
+                "identity": {"client_id": profile, "surface": profile + "-surface",
+                             "version": "1.0.0", "platform": "linux"},
+                "levels": {str(level): {"status": "pass" if level in required else "unverified"}
+                           for level in (1, 2, 3)},
+            }
+        complete = {"version": 1, "registration_id": "fixture", "candidate_sha": candidate,
+                    "profiles": profiles, "complete": True}
+        with mock.patch.object(module, "validate_native_evidence", return_value=complete):
+            report = module.run_preflight(
+                str(root), receipt_path=str(receipt_path),
+                registration_path=str(root / "evals" / "agent-reach" / "registration.json"),
+                records_path=str(root / "evals" / "agent-reach" / "records.json"),
+                wheel_path=str(wheel), artifact_path=str(artifact))
+        self.assertEqual(report["status"], "pass")
+        self.assertEqual(report["candidate_sha"], candidate)
+        self.assertFalse(report["tag_created"])
+        self.assertEqual(self.git(root, "tag", "--list", "v0.3.0").stdout.strip(), "")
+
+        with self.assertRaisesRegex(module.PreflightError, "registration"):
+            module.run_preflight(
+                str(root), receipt_path=str(receipt_path),
+                registration_path=str(root / "evals" / "agent-reach" / "missing-registration.json"),
+                records_path=str(root / "evals" / "agent-reach" / "records.json"),
+                wheel_path=str(wheel), artifact_path=str(artifact))
 
 
 if __name__ == "__main__":

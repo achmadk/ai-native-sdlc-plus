@@ -24,6 +24,7 @@ SI = "skills/spec-first/scripts/spec_inputs.py"
 FD, I, AP, BW = "scripts/sdlc.py", "scripts/install.py", "scripts/agent_profiles.py", "scripts/build_wheel.py"
 LT, CB, ME, VA = ("scripts/lite.py", "scripts/ceremony_benchmark.py",
                   "scripts/model_eval.py", "scripts/verify_all.py")
+AR, RP = "scripts/agent_reach.py", "scripts/release_preflight.py"
 # Which test modules can possibly observe a change to each file (lane.py is imported by the others).
 TESTS = {L: ["tests.test_lane", "tests.test_evidence_check", "tests.test_hook", "tests.test_templates", "tests.test_doctor", "tests.test_ci_security"],
          E: ["tests.test_evidence_check", "tests.test_spec_interop", "tests.test_templates", "tests.test_hook", "tests.test_ci_security"],
@@ -49,6 +50,8 @@ TESTS = {L: ["tests.test_lane", "tests.test_evidence_check", "tests.test_hook", 
               "tests.test_agent_profiles.GeminiOpencodeKiloAndHostilePolicyContract",
               "tests.test_agent_profiles.CanonicalPolicyAndRegistryContract"],
          BW: ["tests.test_wheel.WheelPackagingContract", "tests.test_wheel.InstalledWheelExecutionContract"],
+         AR: ["tests.test_agent_reach"],
+         RP: ["tests.test_release_hygiene.ReleasePreflightContract"],
          LT: ["tests.test_lite"],
           CB: ["tests.test_ceremony_benchmark"],
           ME: ["tests.test_model_eval.ProviderAndReplayContract"],
@@ -337,6 +340,35 @@ MUTANTS = [
     (AP, '"disable-model-invocation: true\\n"', '"disable-model-invocation: false\\n"', False),
     # --- build_wheel.py (required source integrity) ---
     (BW, "if license_snap is None:", "if False:", False),
+    (BW, "        if req not in rels:\n", "        if False:\n", False),
+    # --- agent_reach.py (evidence levels, source freshness, controls, secrets) ---
+    (AR, 'require(level == 1 or kind != "generated", "generated files cannot establish native discovery or behavior")',
+     'require(True, "generated files cannot establish native discovery or behavior")', False),
+    (AR, 'require(record.get("source_hashes") == registration["source_hashes"], "record source hash mismatch")',
+     'require(True, "record source hash mismatch")', False),
+    (AR, 'return not any(isinstance(skill, dict) and skill.get("name") == case["probe_name"] for skill in absent)',
+     'return True', False),
+    (AR, 'require(not any(pattern.search(text) for pattern in SECRET_PATTERNS), "capture contains possible secret material")',
+     'require(True, "capture contains possible secret material")', False),
+    # --- release_preflight.py (release evidence and tag authorization) ---
+    (RP, 'require(not missing, "verification receipt is missing shipped input: %s" % (missing[0] if missing else ""))',
+     'require(True, "verification receipt is missing shipped input: %s" % (missing[0] if missing else ""))', False),
+    (RP, 'require(actual[relative] == expected[relative],\n                "verification input hash is stale: %s" % relative)',
+     'require(True,\n                "verification input hash is stale: %s" % relative)', False),
+    (RP, 'require(not disallowed, "verified candidate changed non-evidence input: %s"\n            % (disallowed[0] if disallowed else ""))',
+     'require(True, "verified candidate changed non-evidence input: %s"\n            % (disallowed[0] if disallowed else ""))', False),
+    (RP, 'require(not missing, "required native evidence is incomplete: %s" % ", ".join(missing))',
+     'require(True, "required native evidence is incomplete: %s" % ", ".join(missing))', False),
+    (RP, 'require(version_resource in names, "wheel is missing its product version resource")',
+     'require(True, "wheel is missing its product version resource")', False),
+    (RP, 'require(record.get("sha256") == inspected["sha256"],\n            "release artifact record sha256 differs from the wheel")',
+     'require(True,\n            "release artifact record sha256 differs from the wheel")', False),
+    (RP, 'require(not _tag_exists(root, tag), "release tag already exists: %s" % tag)',
+     'require(True, "release tag already exists: %s" % tag)', False),
+    (RP, 'require(authorization.get("candidate_sha") == candidate_sha,\n            "tag authorization candidate does not match the release candidate")',
+     'require(True,\n            "tag authorization candidate does not match the release candidate")', False),
+    (RP, 'require(validated["authorized"],\n            "tag creation requires explicit authorization naming the candidate")',
+     'require(True,\n            "tag creation requires explicit authorization naming the candidate")', False),
     # --- Interoperability controls (spec_inputs.py & evidence_check.py) ---
     (SI, "if (sf, u_key) not in mapped_units:", "if False:", False),
     (SI, '    if lane == "Critical":\n        for risk_file', '    if False:\n        for risk_file', False),

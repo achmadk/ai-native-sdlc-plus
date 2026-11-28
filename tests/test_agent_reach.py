@@ -162,6 +162,9 @@ class NativeEvidenceContract(unittest.TestCase):
         record["capture_kind"] = "synthetic"
         result = module.replay(registration, [record], str(self.root))
         self.assertEqual(result["profiles"]["kilo"]["levels"]["2"]["status"], "unverified")
+        generated = self.record(profile="kilo", level=2, origin="generated")
+        with self.assertRaisesRegex(module.EvidenceError, "generated"):
+            module.validate_record(generated, registration, str(self.root))
 
     def test_generation_evidence_checks_complete_files_and_preserved_policy(self):
         module = self.module()
@@ -240,6 +243,12 @@ class NativeEvidenceContract(unittest.TestCase):
         output = json.dumps(payload)
         record["captures"][0]["positive"]["stdout"] = output
         record["captures"][0]["positive"]["stdout_sha256"] = digest(output.encode("utf-8"))
+        self.assertEqual(module.validate_record(record, registration, str(self.root))["status"], "fail")
+        record = self.record(profile="kilo", level=2)
+        negative = json.dumps({"skills": [{"name": "agent-reach-fixture-probe"}],
+                               "loaded_skills": [], "response": "no matching skill", "tools": []})
+        record["captures"][0]["negative"]["stdout"] = negative
+        record["captures"][0]["negative"]["stdout_sha256"] = digest(negative.encode("utf-8"))
         self.assertEqual(module.validate_record(record, registration, str(self.root))["status"], "fail")
 
     def test_nonce_prompt_leak_and_secret_output_are_rejected(self):

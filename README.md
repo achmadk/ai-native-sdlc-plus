@@ -100,6 +100,14 @@ This requires authenticated `gh` access to protection, ownership, and bypass set
 
 The canonical product version is defined once in `scripts/version.py`. Source and installed doctor/CLI output, wheel filename, METADATA, and dist-info identify `0.3.0`; schema and client versions remain independent. This candidate is **unreleased**: see [CHANGELOG.md](CHANGELOG.md) for verified changes and preserved history. A version value or successful local build is not a release. A local `v0.3.0` tag requires passing candidate preflight and **explicit tag authorization**; neither tagging nor remote publication happens automatically.
 
+Candidate preflight is offline and repository-only:
+
+```bash
+python3 -B scripts/release_preflight.py --root . --wheel <built.whl> --json
+```
+
+It requires a clean checked-out candidate, a passing verification receipt bound to every shipped input, complete required native evidence, a matching reproducible-wheel record, and an absent `v0.3.0` tag. Evidence-only commits may change only `evals/`, `openspec/`, and the declared release notes (`CHANGELOG.md`, `README.md`, `PATCH-NOTES.md`, `LIMITATIONS.md`, `docs/COMPATIBILITY.md`); any source, policy, manifest, resource, or test change invalidates the receipt. Preflight never creates a tag, publishes a package, or runs candidate hooks or tests.
+
 ---
 
 ## 10-Minute First Win
