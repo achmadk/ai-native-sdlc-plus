@@ -112,6 +112,7 @@ def _relative(root, relative, label):
     require(isinstance(relative, str) and relative, "%s path is required" % label)
     require(not os.path.isabs(relative) and ".." not in relative.replace("\\", "/").split("/"),
             "%s path must stay inside the candidate" % label)
+    root = os.path.realpath(os.path.abspath(root))
     full = os.path.realpath(os.path.abspath(os.path.join(root, relative.replace("/", os.sep))))
     try:
         inside = os.path.commonpath([root, full]) == root

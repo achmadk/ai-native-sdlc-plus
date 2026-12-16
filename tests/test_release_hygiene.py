@@ -418,6 +418,13 @@ class ReleasePreflightContract(unittest.TestCase):
         (root / "CHANGELOG.md").write_text(
             "# CHANGELOG\n\n## 0.3.0 (Unreleased)\n\n- Candidate.\n", encoding="utf-8")
         self.assertEqual(module.validate_version(str(root)), "0.2.0")
+        alias = self.work / "identity-alias"
+        try:
+            alias.symlink_to(root, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            pass
+        else:
+            self.assertEqual(module.validate_version(str(alias)), "0.2.0")
         with self.assertRaisesRegex(module.PreflightError, "changelog"):
             module.validate_changelog(str(root), "0.2.0")
 

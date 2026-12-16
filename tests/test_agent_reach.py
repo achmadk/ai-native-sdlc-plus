@@ -18,6 +18,20 @@ ROOT = Path(__file__).resolve().parents[1]
 HARNESS = ROOT / "scripts/agent_reach.py"
 PROFILES = install.load_agent_profiles(str(ROOT))
 PYTHON_BINARY = str(Path(sys.executable).resolve())
+# Same minimal child set model_eval uses: a Windows child will not start with PATH alone.
+CAPTURE_ENV_NAMES = ("COMSPEC", "HOME", "LANG", "LC_ALL", "PATH", "PATHEXT",
+                     "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "WINDIR")
+
+
+def capture_env():
+    env = {}
+    for name in CAPTURE_ENV_NAMES:
+        for key, value in os.environ.items():
+            if key.upper() == name:
+                env[name] = value
+                break
+    env.setdefault("PATH", os.environ.get("PATH", ""))
+    return env
 
 
 def digest(data):
@@ -293,7 +307,7 @@ class NativeEvidenceContract(unittest.TestCase):
         limits = dict(self.registration["limits"], attempts=1)
         parameters = {"cwd": str(self.work), "ledger_path": str(self.work / "attempts.json"),
                       "cache_dir": str(self.work / "cache"), "limits": limits, "context_id": "fixture-case-1",
-                      "capture_kind": "synthetic", "env": {"PATH": os.environ.get("PATH", "")}}
+                      "capture_kind": "synthetic", "env": capture_env()}
         with self.assertRaises(module.EvidenceError):
             module.run_capture(command, approved=False, **parameters)
         self.assertFalse(marker.exists())
@@ -366,7 +380,7 @@ class NativeEvidenceContract(unittest.TestCase):
         limits = registration["limits"]
         parameters = {"cwd": str(self.work), "ledger_path": str(self.work / "bounded-attempts.json"),
                       "cache_dir": str(self.work / "bounded-cache"), "limits": limits,
-                      "capture_kind": "synthetic", "env": {"PATH": os.environ.get("PATH", "")}, "approved": True}
+                      "capture_kind": "synthetic", "env": capture_env(), "approved": True}
         result = module.run_capture([PYTHON_BINARY, "-I", "-B", str(client), "{}"] + tail,
                                     context_id="shell-free", **parameters)
         self.assertEqual(result["exit_code"], 0)
