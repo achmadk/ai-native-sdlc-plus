@@ -1,7 +1,7 @@
 # Patch notes (cumulative; newest round first)
 
 <!-- verify-all:start {"id":"patch-unit-failures","label":"unit failures","status_path":"stages.unit.status","unit":"failures","value_path":"stages.unit.counts.failures"} -->
-Current measured unit failures: `0 failures`; status `pass`; tested revision `cc36f84a92bfa89d60783a2a991de7978be9d5cc`.
+Current measured unit failures: `0 failures`; status `pass`; tested revision `761fe7ffaceec5a62e3a1a160652a4aa8288e1df`.
 <!-- verify-all:end patch-unit-failures -->
 
 # Round 5: learning-mode (the last skill) and the suite overview

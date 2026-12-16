@@ -68,7 +68,7 @@
     "recorded_revision": "e692000a16984e824c759dc7bd09a5c150eb990b",
     "status": "verified"
   },
-  "generated_at": "2026-12-16T13:38:39.902032Z",
+  "generated_at": "2026-12-16T23:32:05.793816Z",
   "input_hashes": {
     ".gitattributes": "410d28ac512d274b0803fec436d92cb6cd383eefc52896499fd15c274fc83265",
     ".github/pull_request_template.md": "ce7698dd9a9dc4c1309bb913be7f827081bcca096c5bf3d3d222d1e03d36bcd9",
@@ -115,7 +115,7 @@
     "scripts/lite.py": "f8172efa2d6ec44ed0e7b34d1e4c67f3adf9412410ab1701a9274f9f9856f8a6",
     "scripts/model_eval.py": "386c60778bf4c7c2997a3d139033cff728b7165e0a832334eb31cfb562d801d8",
     "scripts/redgreen.py": "d8d5d388ff725646bd588db111e025e35368c06eff59ee60a5617c28fbee0410",
-    "scripts/release_preflight.py": "78b0fc61c6c7efcbf061549b1340e89bfd0d90fa5e74c25b401e4e46ee36bad2",
+    "scripts/release_preflight.py": "1dc11d020a23485077719b6d62eaee0ff99ff32f103135024f05bb51c6f29362",
     "scripts/scanner-profiles.json": "fdb4f202e505705dc70d480c6c0c266385d6119e7375773398eb7d74cf5d48d1",
     "scripts/sdlc.py": "effccd28e3abdac5d2c61b14d5362b207d1e9d10f29aee0c3107a25198596563",
     "scripts/tests/test_suite.py": "3e93cea87830c990ec43d573d7bcd73dc8d3a15c7096fc0cfc15dd27ce82c359",
@@ -184,7 +184,7 @@
     "tests/mutate.py": "cd7bd7d44ad79b021734403cfeba1f69d16480305ffe6fab7e9a84226e40519b",
     "tests/support.py": "86d573a638cac03c924b616e7e76c7cc5ea22fd8407126f19093e48874c0dfb3",
     "tests/test_agent_profiles.py": "eaf72c8e87b11881943ab47f9d8e345fa2c3d6ff7db285fe8db2f4535d5cda93",
-    "tests/test_agent_reach.py": "b5298c2c11f162469d3a83266ff12f488f048e83ae0a5fdda356b40d25ec1548",
+    "tests/test_agent_reach.py": "9c03d865255e7747bb4d8a8c53243d78f1547ea4a6a22fdda0d321999508f523",
     "tests/test_ceremony_benchmark.py": "6332e892ecd3ee2d801abf5ee2a3dd2eb238a65810f2b031b800680f35e36bf1",
     "tests/test_check_brief.py": "be1d907ce21dbf5fa577db805e50ea91a10f13dc14d6f12e6457ffbdf6a8ebab",
     "tests/test_check_spec.py": "28942c84e1ce5d4e017928c514e8bee8e0c9ad98146cedd80ec7a42e758417e0",
@@ -206,7 +206,7 @@
     "tests/test_model_eval.py": "51fb6c6d7747dd55a0dfde695c2096951c749ca799dbc385497533082928f47d",
     "tests/test_mutation_targets.py": "9c9d18f1374314575b56393e58bcbde0e67d5cc5a7887f6864c50c44ca172a85",
     "tests/test_redgreen.py": "79f7d1bd21ad31ff72eefbd3c322cd780850e6afce32d5f8a7110f5cdfe64fe4",
-    "tests/test_release_hygiene.py": "81400760fceacb8e6918de644d7f7eb8ae1e3458787ec458e2cc1a0634f6253e",
+    "tests/test_release_hygiene.py": "9c2b0d097a11e556529b569f996dbb54cb7a95b0376ae4c2ab1f56b3f1056e29",
     "tests/test_repository_hygiene.py": "ea611de55397166bb5944a2957a730e2cdee6fd12bbbe9b824a084152f6a15dd",
     "tests/test_sdlc_cli.py": "2fe3fd323f9baa797079e40d3ee1558929a5bf61f5b648cf7dcedbaa7e280599",
     "tests/test_spec_interop.py": "8f0029286028b154d8d94500726c3d7d9717a66ebc5f34297d18575ae9928d13",
@@ -235,7 +235,7 @@
         "skipped": 29,
         "tests": 858
       },
-      "duration_ms": 587912.022,
+      "duration_ms": 1017547.825,
       "exit_code": 0,
       "kind": "subprocess",
       "limitations": [
@@ -243,8 +243,8 @@
       ],
       "name": "unit",
       "status": "pass",
-      "stderr_sha256": "4a2a21a263e41cc914ff2fc707338d9f9f0103d91b7b2ca34c8111823ab2238e",
-      "stdout_sha256": "89ccd122c64551f9d674b05c5d532da4014ebf1a3f648f59ef8a0a30aa7f6181",
+      "stderr_sha256": "cb70551dadd43b455bfe17e923df8d21e739de1456a9846c85160dbfdc7036a3",
+      "stdout_sha256": "a1fce6a83d169052d7f05bc0c2d18d8c1e2201e1b18eb8ba0c07520276220bc5",
       "timeout_seconds": 1800
     },
     {
@@ -260,14 +260,14 @@
         "survived": 0,
         "total": 263
       },
-      "duration_ms": 3573514.626,
+      "duration_ms": 3490690.442,
       "exit_code": 0,
       "kind": "subprocess",
       "limitations": [],
       "name": "mutation",
       "status": "pass",
-      "stderr_sha256": "44b212b0807b92ad27ced80723f2918ecc1fcd2b01900ff511463949bf813c02",
-      "stdout_sha256": "a7401977b4485cc74e6a29688caaf075e76925ef9a53b19ec73cbd42b6587045",
+      "stderr_sha256": "a40c4ca2a7bfb54b6f5c17462ef871a66ea71686313ebc65699865f259ef0b70",
+      "stdout_sha256": "43338784b4b66f872a9b00303dba5ad90ec326c80f8e2dbd6926cfd1b2ca58db",
       "timeout_seconds": 7200
     },
     {
@@ -287,7 +287,7 @@
         "unverified": 2,
         "verified": 32
       },
-      "duration_ms": 1423.089,
+      "duration_ms": 996.641,
       "exit_code": 0,
       "kind": "subprocess",
       "limitations": [],
@@ -306,7 +306,7 @@
         "description_tokens": 1039,
         "max_lane_tokens": 5179
       },
-      "duration_ms": 552.173,
+      "duration_ms": 376.94,
       "exit_code": 0,
       "footprint": {
         "accounting": {
@@ -378,6 +378,6 @@
       "timeout_seconds": 60
     }
   ],
-  "tested_sha": "cc36f84a92bfa89d60783a2a991de7978be9d5cc",
+  "tested_sha": "761fe7ffaceec5a62e3a1a160652a4aa8288e1df",
   "tree_state": "clean"
 }

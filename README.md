@@ -197,7 +197,7 @@ Standalone, standard-library helpers that sit next to the core gate and never ru
 - **Reproducible Verification:** Run `python3 -m unittest discover -s tests -v`, `python3 tests/mutate.py`, and the ShellCheck command in `.github/workflows/ci.yml` against the revision being evaluated. Historical counts in `evals/` and `PATCH-NOTES.md` do not attest a newer revision. `Lexical overlap` scores from the old keyword harness are not actual agent skill selection.
 
 <!-- verify-all:start {"id":"readme-unit-tests","label":"unit tests","status_path":"stages.unit.status","unit":"tests","value_path":"stages.unit.counts.tests"} -->
-Current measured unit tests: `858 tests`; status `pass`; tested revision `cc36f84a92bfa89d60783a2a991de7978be9d5cc`.
+Current measured unit tests: `858 tests`; status `pass`; tested revision `761fe7ffaceec5a62e3a1a160652a4aa8288e1df`.
 <!-- verify-all:end readme-unit-tests -->
 
 Gitleaks receives the generated read-only `GITHUB_TOKEN` explicitly and has PR commenting disabled. Organization repositories additionally require `GITLEAKS_LICENSE`; fork-event secret availability can prevent scanning. Missing credentials, licensing, or API access must fail as setup errors, not be bypassed or reported as a clean scan. Hosted scanner verification is separate from local workflow-contract tests.
