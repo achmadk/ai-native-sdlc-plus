@@ -44,7 +44,7 @@ Specialist secret scanning beyond the included Gitleaks workflow (`.github/workf
 - The recorded `lexical overlap` experiment reports 0.97 precision and 0.96 recall (see `evals/results-trigger.md`). It does not measure selection by real agents or generalize beyond that corpus. `[measured here]`
 
 <!-- verify-all:start {"id":"limitations-max-lane","label":"maximum lane load","status_path":"overall_status","unit":"tokens","value_path":"footprint.max_lane_tokens"} -->
-Current measured maximum lane load: `5179 tokens`; status `pass`; tested revision `8341fe4df5a0319d3894c2c455069b032c7dd114`.
+Current measured maximum lane load: `5179 tokens`; status `pass`; tested revision `cc36f84a92bfa89d60783a2a991de7978be9d5cc`.
 <!-- verify-all:end limitations-max-lane -->
 
 ## Adoption positions
