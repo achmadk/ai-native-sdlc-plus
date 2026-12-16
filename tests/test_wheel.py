@@ -217,6 +217,42 @@ class WheelPackagingContract(unittest.TestCase):
         self.assertIn("LICENSE", res_no_lic.stderr.decode("utf-8", "replace"))
         self.assertNotIn("Traceback", res_no_lic.stderr.decode("utf-8", "replace"))
 
+    def test_manifest_omitting_a_required_runtime_entry_fails_wheel_build(self):
+        drifted_src = self.temp / "manifest-drift-source"
+        drifted_src.mkdir()
+        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        for entry in manifest["files"]:
+            dst = drifted_src / entry["source"]
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / entry["source"], dst)
+        shutil.copy2(ROOT / "LICENSE", drifted_src / "LICENSE")
+        drifted = {
+            "version": manifest["version"],
+            "files": [e for e in manifest["files"] if e["destination"] != "scripts/scanner-profiles.json"],
+        }
+        (drifted_src / "scripts" / "install-manifest.json").write_text(
+            json.dumps(drifted), encoding="utf-8")
+        out_dir = self.temp / "drift-dist"
+        res = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(BUILD_WHEEL),
+                "--source-root",
+                str(drifted_src),
+                "--out-dir",
+                str(out_dir),
+            ],
+            cwd=str(self.temp),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("required runtime file missing from manifest: scripts/scanner-profiles.json",
+                      res.stderr.decode("utf-8", "replace"))
+        self.assertNotIn("Traceback", res.stderr.decode("utf-8", "replace"))
+        self.assertEqual(list(out_dir.glob("*.whl")) if out_dir.exists() else [], [])
+
 
 class InstalledWheelExecutionContract(unittest.TestCase):
     """Tasks 5.2 & 5.3: isolated venv wheel install, source-vs-wheel parity, and execution without Node or source checkout."""

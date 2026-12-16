@@ -174,6 +174,18 @@ class Basics(Install):
 
     def test_doctor_disables_bytecode_writing_before_importing_anything(self):
         self.assertTrue(sys.dont_write_bytecode)
+        # An unreadable version resource must not leave the inspector able to write bytecode.
+        isolated = os.path.join(self.workspace, "no-version")
+        os.makedirs(os.path.join(isolated, "scripts"))
+        for name in ("doctor.py", "lane.py"):
+            shutil.copy(os.path.join(ROOT, "scripts", name), os.path.join(isolated, "scripts", name))
+        code = ("import sys; sys.path.insert(0, %r); import doctor; "
+                "print(sys.dont_write_bytecode, doctor.VERSION_ERROR is not None)"
+                % os.path.join(isolated, "scripts"))
+        proc = subprocess.run([sys.executable, "-B", "-c", code],
+                              cwd=isolated, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(proc.stdout.decode("utf-8", "replace").strip(), "True True",
+                         proc.stderr.decode("utf-8", "replace"))
 
     def test_script_drift_is_reported(self):
         self.assertEqual(self.status("script-drift"), doctor.OK)
