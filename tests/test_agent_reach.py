@@ -46,7 +46,7 @@ class NativeEvidenceContract(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="sdlc-agent-reach-")
         self.addCleanup(self.temp.cleanup)
-        self.work = Path(self.temp.name)
+        self.work = Path(self.temp.name).resolve()
 
     def module(self):
         self.assertTrue(HARNESS.is_file(), "native evidence harness is missing")
