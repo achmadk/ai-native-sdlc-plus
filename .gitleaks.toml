@@ -1,0 +1,21 @@
+title = "ai-native-sdlc-plus gitleaks config"
+
+# Keep every upstream default rule; only extend the one rule below.
+[extend]
+useDefault = true
+
+# False positive: evals/results/latest.json is a generated verification
+# receipt. Its entry for adapters/ci/bitbucket-pipelines.yml is the public
+# SHA-256 of that committed file (value == sha256(file)), which matches the
+# bitbucket-client-secret shape (the word "bitbucket" + ":" + 64 chars).
+# Suppress only that exact key/value shape in that exact file. A real
+# Bitbucket secret anywhere else, or any other rule, still alerts.
+[[rules]]
+id = "bitbucket-client-secret"
+
+[[rules.allowlists]]
+description = "Public SHA-256 receipt hash of adapters/ci/bitbucket-pipelines.yml in evals/results/latest.json, not a Bitbucket secret"
+condition = "AND"
+regexTarget = "match"
+regexes = ['''bitbucket-pipelines\.yml["']?\s*:\s*["'][a-z0-9=_\-]{64}["']''']
+paths = ['''^evals/results/latest\.json$''']

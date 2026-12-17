@@ -1,5 +1,6 @@
 """Exercise the actual gate entry points without executing candidate tooling."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -320,6 +321,34 @@ class WorkflowContract(unittest.TestCase):
         self.assertRegex(text, r"(?m)^\s+GITLEAKS_ENABLE_COMMENTS:\s*['\"]?false['\"]?\s*$")
         self.assertRegex(text, r"(?m)^  pull-requests:\s*read\s*$")
         self.assertRegex(text, r"(?m)^\s+GITLEAKS_LICENSE:\s*\$\{\{\s*secrets\.GITLEAKS_LICENSE\s*\}\}")
+
+    def test_gitleaks_config_scopes_receipt_hash_false_positive(self):
+        config_path = ROOT / ".gitleaks.toml"
+        self.assertTrue(config_path.is_file(), "gitleaks must auto-discover ./.gitleaks.toml")
+        config = config_path.read_text(encoding="utf-8")
+        self.assertRegex(config, r"(?m)^useDefault\s*=\s*true\s*$")
+        self.assertEqual(config.count('id = "bitbucket-client-secret"'), 1)
+        self.assertNotRegex(config, r"(?m)^\[{1,2}allowlist")
+        self.assertRegex(config, r'(?m)^condition\s*=\s*"AND"\s*$')
+        self.assertRegex(config, r"(?m)^regexTarget\s*=\s*\"(?:match|line)\"\s*$")
+        paths = re.search(r"(?ms)^paths\s*=\s*\[\s*'''(.*?)'''", config)
+        regexes = re.search(r"(?ms)^regexes\s*=\s*\[\s*'''(.*?)'''", config)
+        self.assertIsNotNone(paths)
+        self.assertIsNotNone(regexes)
+        self.assertEqual(paths.group(1), r"^evals/results/latest\.json$")
+        self.assertIn(r"bitbucket-pipelines\.yml", regexes.group(1))
+        self.assertIn("{64}", regexes.group(1))
+
+        receipt = (ROOT / "evals/results/latest.json").read_text(encoding="utf-8")
+        line = next(item for item in receipt.splitlines()
+                    if "adapters/ci/bitbucket-pipelines.yml" in item)
+        digest = hashlib.sha256(
+            (ROOT / "adapters/ci/bitbucket-pipelines.yml").read_bytes()).hexdigest()
+        upstream = re.search(r"(?i)bitbucket[\w.\-\"'/]{0,60}:\s*\"([a-z0-9=\-_]{64})\"", line)
+        self.assertIsNotNone(upstream, "receipt line must reproduce the reported rule shape")
+        self.assertEqual(upstream.group(1), digest)
+        self.assertRegex(line, regexes.group(1))
+        self.assertRegex("evals/results/latest.json", paths.group(1))
 
     def test_enforcement_is_read_only_and_does_not_ignore_failures(self):
         for path in (GATE_WORKFLOW, SCAN_WORKFLOW):
