@@ -342,8 +342,11 @@ class WorkflowContract(unittest.TestCase):
         receipt = (ROOT / "evals/results/latest.json").read_text(encoding="utf-8")
         line = next(item for item in receipt.splitlines()
                     if "adapters/ci/bitbucket-pipelines.yml" in item)
+        # Receipt hashes normalize CRLF to LF (as verify_all does); mirror that
+        # so Windows checkouts (CRLF) hash identically to the receipt.
         digest = hashlib.sha256(
-            (ROOT / "adapters/ci/bitbucket-pipelines.yml").read_bytes()).hexdigest()
+            (ROOT / "adapters/ci/bitbucket-pipelines.yml").read_bytes()
+            .replace(b"\r\n", b"\n")).hexdigest()
         upstream = re.search(r"(?i)bitbucket[\w.\-\"'/]{0,60}:\s*\"([a-z0-9=\-_]{64})\"", line)
         self.assertIsNotNone(upstream, "receipt line must reproduce the reported rule shape")
         self.assertEqual(upstream.group(1), digest)

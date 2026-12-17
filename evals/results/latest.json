@@ -190,7 +190,7 @@
     "tests/test_check_spec.py": "28942c84e1ce5d4e017928c514e8bee8e0c9ad98146cedd80ec7a42e758417e0",
     "tests/test_ci_adapters.py": "426b51f73d427b2fc4a5d5991374db5f7c64f69ad03495e740f555790144688e",
     "tests/test_ci_generic.py": "751def4ddb4a9212cc6ff2891ed71361d95bda020df9fecfd9e9cc611446239f",
-    "tests/test_ci_security.py": "2b6ca6876e8be1a8564eaa1e27c1d35df53784c2b58c08f241da973d158b69c0",
+    "tests/test_ci_security.py": "a7594aac564b4b4d3eb1720165452744107553f1423755a78abe95c70ce39a71",
     "tests/test_comparison_docs.py": "995c427641b9ee40bdb581504abcd2d9e9ad6c5b8c6f362e0a0e2a8f2cf21edc",
     "tests/test_doctor.py": "54f66517a4aa3d666c74070cbd73a4f076b2eff7165e62d6bc48451f320b1e6a",
     "tests/test_evidence_check.py": "92de38662d2e26703f4a6fe485ddc78fc6f764c7abd6575371e49a7cb2c0873b",
