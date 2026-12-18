@@ -2,8 +2,7 @@
 
 ## Supported versions
 
-There are no tagged releases yet. Only the latest commit on `main` receives
-security fixes.
+There are no tagged releases yet. The current unreleased product candidate is `0.3.0` (see `CHANGELOG.md`). Only the latest commit on `main` receives security fixes.
 
 ## Reporting a vulnerability
 

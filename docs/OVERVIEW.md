@@ -2,6 +2,8 @@
 
 Ten skills, one gate. The skills tell people and agents what to do; the gate checks that the evidence exists.
 
+The current product candidate is `0.3.0` (unreleased, as recorded in `scripts/version.py` and `CHANGELOG.md`). The repository also includes verification and release helpers that support the gate without changing its lane rules.
+
 ## The skills, by stage
 
 | Stage | Skill | Main audience | What you get |
@@ -23,6 +25,13 @@ Ten skills, one gate. The skills tell people and agents what to do; the gate che
 2. Lite: a short intent, tests, a trace. Standard: a spec file, one human approval before build, review notes. Critical: intent statement, spec, threat note, rollout plan, a second human reviewer.
 3. The PR description carries the evidence under fixed headings (`## Intent`, `## Trace`, `## Review notes`, `## Threat note`, `## Rollout plan`). The templates in each skill's `assets/` use those headings.
 4. After merge, `ship-and-observe` covers rollout and the loops that follow incidents, findings and failing builds. Every loop ends in a new intent and a regression case.
+
+## Tooling around the gate
+
+- `examples/run_proof_demo.py` runs temporary local Git fixtures through the real `scripts/evidence_check.py --ci` for Lite, Standard, Critical, and blocked Critical cases. It demonstrates mechanical outcomes only and does not claim human approval.
+- `scripts/verify_all.py` runs fixed verification stages and emits a revision-bound receipt; `scripts/build_wheel.py` builds the local stdlib wheel from the explicit runtime allowlist; `scripts/release_preflight.py` validates retained candidate, receipt, native evidence, wheel, and optional tag-authorization inputs offline.
+- `scripts/agent_profiles.py` generates the seven declared project profiles. `scripts/agent_reach.py` validates and replays separately retained native evidence; generated files, loader evidence, and reviewed behavior remain distinct levels, as detailed in [COMPATIBILITY.md](COMPATIBILITY.md).
+- `scripts/lane_backtest.py` replays lane classification over Git history for calibration. The current WS8 dogfood observation is recorded in [evals/proof-and-community-dogfood.md](../evals/proof-and-community-dogfood.md).
 
 ## What is enforced, and what is advice
 
@@ -47,4 +56,4 @@ The gate reads its scripts and lane config from the base branch using isolated P
 
 ## Honest status
 
-Validation is revision-specific: run the unit/integration suite, mutation runner, and ShellCheck workflow against the candidate. Historical results in `PATCH-NOTES.md` and `evals/` are not a current pass certificate; `lexical overlap` scores are not actual-agent evaluations. Native Windows and hosted scanner behavior need real platform/provider results, not skipped tests or API mocks. Compliance mappings are supporting material, not certification. Lane caps, freshness windows, and size limits remain starting points for calibration. Survey figures in the skills are self-reported perceptions, not measured outcomes.
+Validation is revision-specific: run the unit/integration suite, mutation runner, proof demo, and ShellCheck workflow against the candidate. Historical results in `PATCH-NOTES.md` and `evals/` are not a current pass certificate; `lexical overlap` scores are not actual-agent evaluations. Native Windows and hosted scanner behavior need real platform/provider results, not skipped tests or API mocks. Compliance pages are mapping aids only: regulated use is unsupported today and human legal review is pending; they are not certification or a conformity assessment. Lane caps, freshness windows, and size limits remain starting points for calibration. Survey figures in the skills are self-reported perceptions, not measured outcomes.

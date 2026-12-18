@@ -13,4 +13,5 @@ Plain Markdown, no build step.
 - [SBOM](SBOM.md): dependency and distribution inventory.
 - [Compliance mappings](compliance/): EU AI Act, CRA, NIST AI RMF, and SOC 2 mapping aids. Regulated use is unsupported today and human legal review is pending.
 - [Contributing](../CONTRIBUTING.md): local tests, mutation checks, lane classification, skills, and adapters.
+- [Security policy](../SECURITY.md): supported versions and vulnerability reporting.
 - [Limitations](../LIMITATIONS.md): what the gate and evidence do not prove.

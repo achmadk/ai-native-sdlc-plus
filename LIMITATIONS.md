@@ -54,7 +54,7 @@ Current measured maximum lane load: `5179 tokens`; status `pass`; tested revisio
 | Individual | Yes |
 | Pilot team | After installation, calibration, separately authorized protection setup, and supported-profile verification |
 | Org-wide | Requires environment-specific controls, verified rollouts, and operational evidence; adopting policy text or readiness scoring alone is insufficient |
-| Regulated | Mappings provided in `docs/compliance/` (EU AI Act, CRA, NIST AI RMF, SOC 2), usable as supporting evidence alongside required human review. Not legal advice, certification or a conformity assessment: the gate shows evidence exists, not that a control is met |
+| Regulated | **Regulated use is unsupported today.** Mappings in `docs/compliance/` (EU AI Act, CRA, NIST AI RMF, SOC 2) are mapping aids only, with retrieval dates and human legal review pending. They are not legal advice, certification, a conformity assessment, or evidence that a control is met; the gate shows evidence exists, not that a control is met |
 
 ## Claims ledger (pointers)
 

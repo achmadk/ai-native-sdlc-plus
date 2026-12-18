@@ -4,7 +4,7 @@ AI-native SDLC combines Agent Skills with a standard-library Python gate for ris
 
 Claims convention: `[report-stated]` means a cited publisher or survey reports it, not an independently reproduced outcome; `[measured here]` means a scoped local observation with recorded inputs and environment; `[extrapolated]` means a fit judgment. Historical evaluation records do not attest a newer revision or a comparative benchmark.
 
-Already using OpenSpec or Spec Kit? Keep that planning process while evaluating this repository's gate and skills. The gate and spec checker accept OpenSpec change folders and Spec Kit feature folders in-place as lane-appropriate specification evidence—see [the interoperability guide](docs/INTEROPERABILITY.md). Use `scripts/sdlc.py` (or the local wheel's `sdlc` entry point) as the unified front door for `init`, `lane`, `check spec|brief|evidence`, `doctor`, `explain`, `status`, `update`, `uninstall`, and `lite`. Start with the [sourced comparison](docs/COMPARISON.md), [current compatibility notes](docs/COMPATIBILITY.md), and [interoperability guide](docs/INTEROPERABILITY.md).
+Already using OpenSpec or Spec Kit? Keep that planning process while evaluating this repository's gate and skills. The gate and spec checker accept OpenSpec change folders and Spec Kit feature folders in-place as lane-appropriate specification evidence—see [the interoperability guide](docs/INTEROPERABILITY.md). Use `scripts/sdlc.py` (or the local wheel's `sdlc` entry point) as the unified front door for `init`, `lane`, `check spec|brief|evidence`, `doctor`, `explain`, `status`, `update`, `uninstall`, and `lite`. Start with the [documentation index](docs/README.md), [sourced comparison](docs/COMPARISON.md), [current compatibility notes](docs/COMPATIBILITY.md), [interoperability guide](docs/INTEROPERABILITY.md), [contributing guide](CONTRIBUTING.md), and the [revision-scoped dogfood report](evals/proof-and-community-dogfood.md).
 
 ---
 
@@ -19,9 +19,11 @@ python -B examples/run_proof_demo.py
 
 The demo creates temporary local Git repositories and runs the real `scripts/evidence_check.py --ci` for Lite, Standard, Critical, and an intentionally blocked Critical case. It prints normalized transcripts and states that the result is a mechanical gate result only; `Approved-by` stays blank and human approval is not claimed. It does not call GitHub, use credentials, or publish anything.
 
-This is a local replay of the missing-evidence failure mode seen on [PR #4](https://github.com/achmadk/ai-native-sdlc-plus/pull/4), not a new hosted PR or an exact replay of its event payload. It uses the recorded base/head below and a simplified empty PR body. Test files changed, but Critical evidence is still required.
+### Recorded PR #4 Missing-Evidence Replay
 
-Prerequisites: run from an existing full-history toolkit checkout containing both revisions, with supported Python and Git installed. Cloning, installation, authentication, and hosted execution are outside the timing boundary. A missing ref or tool is a setup failure, not a successful demonstration of blocking.
+A second, historical local replay reproduces the missing-evidence failure mode seen on [PR #4](https://github.com/achmadk/ai-native-sdlc-plus/pull/4), not a new hosted PR or an exact replay of its event payload. It uses the recorded base/head below and a simplified empty PR body. Test files changed, but Critical evidence is still required.
+
+Prerequisites for this historical replay: run from an existing full-history toolkit checkout containing both revisions, with supported Python and Git installed. Cloning, installation, authentication, and hosted execution are outside the timing boundary. A missing ref or tool is a setup failure, not a successful demonstration of blocking.
 
 POSIX shell:
 
@@ -146,26 +148,14 @@ It requires a clean checked-out candidate, a passing verification receipt bound 
 
 ---
 
-## Enterprise Compliance Packs (US & EU)
+## Compliance Mapping Aids (US & EU)
 
-Pre-built mappings from gate evidence to the provisions below. They are supporting evidence, not legal advice, certification or a conformity assessment; see [LIMITATIONS.md](LIMITATIONS.md):
+**Mapping aids only.** Regulated use is unsupported today, as stated in [`autonomy-policy`](skills/autonomy-policy/SKILL.md). Human legal review is pending. These pages are not legal advice, certification, a conformity assessment, or evidence that a control is met; see [LIMITATIONS.md](LIMITATIONS.md).
 
-- **[EU AI Act (Regulation EU 2024/1689 & Omnibus 2026/1744)](docs/compliance/EU-AI-ACT.md):**
-  - Article 4: AI Literacy (`learning-mode`)
-  - Article 9: Risk Management (`threat-note-template.md` on Critical lane)
-  - Article 10: Data & Context Governance (`context-pack`)
-  - Article 11 & Annex IV: Technical Documentation (`spec-first`)
-  - Article 12: Automated Lifecycle Logging (`decision-trace` git trailers)
-  - Article 14: Human Oversight & Stop Controls (`autonomy-policy` tiers)
-  - Article 15: Cybersecurity & Robustness (`verify-and-evals` red-to-green proof)
-  - Article 50: Synthetic code transparency and author disclosure
-- **[EU Cyber Resilience Act (CRA / Regulation EU 2024/2847)](docs/compliance/CRA.md):**
-  - Article 14 Mandatory Reporting: 24h early warning, 72h notification, final report within 14 days of a corrective or mitigating measure being available, via ENISA Single Reporting Platform (SRP)
-  - Essential cybersecurity requirements, secure-by-design lifecycle, and machine-readable SBOM
-- **[NIST AI Risk Management Framework 1.0 (AI RMF)](docs/compliance/NIST-AI-RMF.md):**
-  - Comprehensive alignment across all four NIST AI RMF core functions: **GOVERN**, **MAP**, **MEASURE**, and **MANAGE**
-- **[SOC 2 Type II AI Delivery Controls](docs/compliance/SOC2-TYPE2.md):**
-  - Criteria CC6 (Access & Boundaries), CC7 (Incident Monitoring), CC8 (Change Authorization, Testing, Peer Review, Rollback)
+- **[EU AI Act (Regulation (EU) 2024/1689; AI Omnibus noted by the Commission)](docs/compliance/EU-AI-ACT.md):** illustrative mappings such as AI literacy (`learning-mode`), risk notes (`threat-note-template.md` on Critical changes), context (`context-pack`), technical specs (`spec-first`), trace records (`decision-trace`), oversight guidance (`autonomy-policy`), and red-to-green evidence (`verify-and-evals`). Hosted approvals, data governance, and legal conformity remain external.
+- **[EU Cyber Resilience Act (CRA / Regulation (EU) 2024/2847)](docs/compliance/CRA.md):** describes the Commission's Article 14 reporting timeline (24h early warning, 72h notification, and a final report within 14 days after a corrective measure is available for actively exploited vulnerabilities or within one month after the 72-hour notification for severe incidents). Repository templates do not file reports. Other listed artifacts cover threat notes, tests, rollout plans, and [`docs/SBOM.md`](docs/SBOM.md); they are not a product SBOM or compliance program.
+- **[NIST AI Risk Management Framework 1.0 (AI RMF)](docs/compliance/NIST-AI-RMF.md):** a coarse, function-level mapping to GOVERN, MAP, MEASURE, and MANAGE; subcategory mappings are not independently re-verified.
+- **[SOC 2 Type II Mapping Aid](docs/compliance/SOC2-TYPE2.md):** illustrative discussion points for access, change authorization, testing, peer review, rollback, and traceability. It does not issue an audit opinion or establish operating effectiveness; see the AICPA source linked there.
 
 ---
 

@@ -5,7 +5,7 @@ This is a source review, not a leaderboard. The versions and rolling documentati
 Evidence labels have distinct meanings:
 
 - `[report-stated]`: a publisher documents the capability, prerequisite, or result. A primary source is evidence of the statement, not proof of effectiveness.
-- `[measured here]`: a local observation with its command, revision/input identity, environment, date, and limitations. See the [README gate replay](../README.md#sixty-second-gate-demo) for that separately scoped example.
+- `[measured here]`: a local observation with its command, revision/input identity, environment, date, and limitations. See the [README gate replay](../README.md#sixty-second-gate-demo) for the offline mechanical demo and the [revision-scoped dogfood report](../evals/proof-and-community-dogfood.md) for the lane replay; neither is actual-agent behavior evidence.
 - `[extrapolated]`: a fit recommendation or trade-off inferred from the documented interfaces. It is not a measured claim of superiority.
 
 The capabilities column is `[report-stated]`; the fit/limits column is `[extrapolated]`. Each row identifies the surfaces reviewed, rather than treating a single CLI release as proof about an entire hosted product.
@@ -25,7 +25,7 @@ The capabilities column is `[report-stated]`; the fit/limits column is `[extrapo
 
 `[extrapolated]` Consider AI-native SDLC when the immediate requirement is repository-owned, risk-proportional evidence checking with the existing Python/Git toolchain. The [documented guarantees and limits](../LIMITATIONS.md) distinguish structural evidence checks from semantic quality, actual test execution, reviewer identity, and hosted merge enforcement.
 
-`[extrapolated]` Existing OpenSpec or Spec Kit users need not replace their planning method to evaluate this gate. A committed Markdown requirement can be an evidence link today, but automatic change-folder interpretation, full artifact translation, a unified `sdlc` CLI, and a spec-kit extension are not implemented by this comparison change. See the [current command and coverage notes](COMPATIBILITY.md) before adopting it.
+`[extrapolated]` Existing OpenSpec or Spec Kit users need not replace their planning method to evaluate this gate. The repository supports tracked OpenSpec change folders and Spec Kit feature folders in place as lane-appropriate specification evidence, exposes the unified `sdlc` front door, and includes repository-owned adapter files under `adapters/openspec/` and `adapters/spec-kit/`. This integration validates bundle structure and linked evidence; it does not execute those external tools, merge their workflows, or prove their approvals or semantic quality. See the [interoperability guide](INTEROPERABILITY.md) and [current command and coverage notes](COMPATIBILITY.md) before adopting it.
 
 No reviewed source establishes a universal winner. This toolkit's presence checks, the other tools' process mechanisms, and hosted governance products are different claims with different trust boundaries. Actual task outcomes, adoption time, model/tool cost, privacy behavior, and agent-loader compatibility require separately designed and authorized evaluations.
 
@@ -36,7 +36,7 @@ No reviewed source establishes a universal winner. This toolkit's presence check
 - Publisher descriptions of their own tools were used for capabilities. Their criticism of competitors was not adopted as independent evidence.
 - Source absence is not feature absence. Unverified areas above identify what this review did not execute or establish.
 - Stars, customer logos, unverified performance percentages, and certification claims are deliberately not used to rank tools.
-- The local gate replay in the README is not a competitor benchmark, cold-install measurement, or newly created hosted PR.
+- The local gate replay in the README is not a competitor benchmark, cold-install measurement, or newly created hosted PR. The proof demo and compliance mappings likewise establish repository behavior and mapping aids only, not comparative outcomes or regulatory compliance.
 
 ## Offline Validation
 

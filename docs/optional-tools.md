@@ -5,9 +5,7 @@ Python, they do not change the behaviour of `lane.py`, `evidence_check.py` or
 `doctor.py`, and nothing runs them automatically. Each addresses an item in
 [`LIMITATIONS.md`](../LIMITATIONS.md).
 
-The manifest-driven installer includes these three helpers. Missing files indicate
-an incomplete installation; inspect the installer result and resolve conflicts
-instead of silently layering manual copies over managed files.
+The manifest-driven installer includes these three helpers and the other payload tools. Missing files indicate an incomplete installation; inspect the installer result and resolve conflicts instead of silently layering manual copies over managed files. Repository verification and release helpers are documented in the [contributing guide](../CONTRIBUTING.md).
 
 ## `scripts/trace_lint.py` - is the evidence more than paperwork?
 
@@ -56,7 +54,7 @@ also review labeled security and prose examples. Keep config format `version: 1`
 It calls `lane.py --paths <files...>`. If your `lane.py` expects another
 shape use `--paths-style comma` or `--paths-style repeat`. Output it cannot
 parse is reported as `unclassified`, and commits touching more than
-`--max-files` files are skipped rather than truncated.
+`--max-files` files are skipped rather than truncated. The current repository dogfood replay is recorded in [evals/proof-and-community-dogfood.md](../evals/proof-and-community-dogfood.md) with its exact command, revision, and path-only limitations.
 
 ## `scripts/doctor_online.py` - is the gate actually required?
 
