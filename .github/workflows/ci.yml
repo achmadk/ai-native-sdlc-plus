@@ -19,11 +19,32 @@ jobs:
           - {os: ubuntu-latest, python: "3.13"}
           - {os: macos-latest, python: "3.12"}
     steps:
+      # Full history: registered evidence tests resolve pinned revisions with `git show`.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
+
+  proof-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Offline proof demo and focused contracts
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -B -m unittest tests.test_proof_demo -v
+          python -B examples/run_proof_demo.py --json > /tmp/proof-demo.json
+          python -B -c "import json; data=json.load(open('/tmp/proof-demo.json')); assert data['status'] == 'ok' and len(data['cases']) == 4"
 
   windows-install:
     runs-on: windows-latest
@@ -56,6 +77,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
@@ -71,7 +93,10 @@ jobs:
   mutation:
     runs-on: ubuntu-latest
     steps:
+      # Full history: the baseline suite and model-eval mutants resolve pinned revisions.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"

@@ -1,38 +1,36 @@
-# EU AI Act Compliance Mapping (Regulation EU 2024/1689 & Omnibus EU 2026/1744)
+# EU AI Act Mapping Aid
 
-How the AI-native SDLC Plus suite maps directly to compliance obligations under the European Union Artificial Intelligence Act.
+**Mapping aid only.** Regulated use is unsupported today, as stated in [`skills/autonomy-policy/SKILL.md`](../../skills/autonomy-policy/SKILL.md). Human legal review pending. This page does not claim compliance with Regulation (EU) 2024/1689 or any other regulation. Retrieved: 2026-12-18.
 
-## Overview & Timelines (as of late 2026)
+This is an illustrative mapping from the European Commission's summary of the EU AI Act to artifacts in this repository. A compliance owner must confirm the risk classification and obligations for any real system.
 
-- **Prohibited AI Practices (Article 5):** In force since 2 February 2025.
-- **AI Literacy (Article 4):** In force since 2 February 2025 (`learning-mode` & `review-by-intent`).
-- **General-Purpose AI (GPAI) Models (Chapter V):** Applicable since 2 August 2025.
-- **Transparency Obligations (Article 50):** Applicable since 2 August 2026 (synthetic content marking & agent disclosure).
-- **Standalone High-Risk AI Systems (Annex III):** 2 December 2027 (amended by Digital Omnibus Regulation EU 2026/1744).
-- **Embedded Regulated Products (Annex I):** 2 August 2028.
+Primary sources:
+- [European Commission: AI Act](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)
+- [European Commission: AI Omnibus enters into force](https://digital-strategy.ec.europa.eu/en/news/ai-omnibus-enters-force)
+- [AI Act legal text, Regulation (EU) 2024/1689](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689)
 
----
+## Timelines described by the Commission
 
-## Article-by-Article Evidence Map
+- **AI Act entered into force:** 1 August 2024.
+- **Prohibited practices and AI literacy:** apply from 2 February 2025.
+- **Governance and GPAI model obligations:** apply from 2 August 2025.
+- **Transparency obligations:** apply from 2 August 2026 (the Commission also records an extended timeline for high-risk systems).
+- **High-risk Annex III use cases:** apply from 2 December 2027 after the AI Omnibus (in force 27 July 2026).
+- **High-risk systems embedded in regulated products (Annex I):** apply from 2 August 2028.
 
-| Article | EU AI Act Requirement | SDLC Suite Artifact / Mechanism | Enforcement Layer |
-|---|---|---|---|
-| **Art. 4** | AI literacy of staff operating AI systems | `skills/learning-mode/`: Guided pairing, 4-level hint ladder, predict-then-run checks | Skill (educational guardrail) |
-| **Art. 9** | Risk management system (identification & residual risk mitigation) | `skills/spec-first/assets/threat-note-template.md`: Threat notes required on Critical lane | CI Gate (`sdlc-gate.yml` verifies `## Threat note`) |
-| **Art. 10** | Data governance & provenance | `skills/context-pack/assets/brief-template.md`: Sourced, dated context with git-based staleness | `check_brief.py` |
-| **Art. 11 & Annex IV** | Technical documentation prior to placing on market | `skills/spec-first/`: Pre-code criteria (`AC1: ... \| pass: ...`), approved spec before build | `check_spec.py` |
-| **Art. 12** | Automatic logging of events during lifecycle | `skills/decision-trace/assets/trace-block.md`: Agent, prompt, rejected options, git trailers (`AI-Agent:`) | CI Gate verifies `## Trace` |
-| **Art. 14** | Human oversight (design for human stop / override) | `skills/autonomy-policy/`: Tiers 1-3, mandatory human approval, fail-closed escalation | Code review & CI branch protection |
-| **Art. 15** | Accuracy, robustness, and cybersecurity | `skills/verify-and-evals/`: Red-to-green proof (`scripts/redgreen.py`), failing-first test verification | Deterministic tool run |
-| **Art. 50** | Transparency & marking of AI-generated content / code | Commit trailers (`AI-Agent: <tool>`, `AI-Model: <id>`), `ship-and-observe` agent hunk markers | `evidence_check.py` + PR trace |
+## Illustrative mapping
 
----
+| Commission-described theme | Possible repository artifact | Limit |
+|---|---|---|
+| AI literacy (Article 4) | `skills/learning-mode/` and `skills/review-by-intent/` | Skills are guidance; they do not train staff or establish organizational competence. |
+| Risk management (Article 9) | Critical lane `## Threat note` requirement | Checks structure only; does not identify or mitigate risk. |
+| Data governance (Article 10) | `skills/context-pack/assets/brief-template.md` with dated sources | Guidance and local freshness checks; not a data-governance program. |
+| Technical documentation (Article 11 and Annex IV) | `skills/spec-first/` templates and `scripts/check_spec.py` | Structural spec checks; not market-placement technical documentation. |
+| Logging and traceability (Article 12) | `skills/decision-trace/` and the Critical lane `## Trace` check | Records what authors report; does not verify truthfulness or completeness. |
+| Human oversight (Article 14) | `skills/autonomy-policy/` trust tiers and escalation guidance | Describes intended boundaries; hosted approvals and merge enforcement must be configured and verified separately. |
+| Accuracy, robustness, and cybersecurity (Article 15) | `skills/verify-and-evals/` red-to-green workflow | Local test evidence; not an accuracy, robustness, or cybersecurity assessment. |
+| Transparency and marking (Article 50) | Commit trailers and trace blocks | Author-supplied metadata; not a content-marking system. |
 
-## Lane Routing for EU AI Act Risk Classes
+## Compliance owner next steps
 
-1. **Unacceptable Risk (Article 5):** Banned. Not eligible for any SDLC lane.
-2. **High-Risk (Annex III / Annex I):** Must route to **Critical** lane.
-   - Requires: Intent statement, formal spec file, threat note, red-to-green test proof, trace block, 2 human reviewers, rollout & rollback plan.
-3. **Limited Risk / Transparency Only (Article 50):** Routes to **Standard** lane.
-   - Requires: Spec file, test changes, trace block with model disclosure, human review notes.
-4. **Minimal / No Risk:** Routes to **Lite** or **Standard** based on codebase change paths in `scripts/lane-config.yaml`.
+Determine the applicable risk class, map obligations to real organizational controls, and obtain human legal review before relying on this page.

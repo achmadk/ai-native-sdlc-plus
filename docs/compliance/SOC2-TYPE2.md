@@ -1,24 +1,24 @@
-# SOC 2 Type II AI Delivery Controls Mapping
+# SOC 2 Mapping Aid
 
-How the AI-native SDLC Plus suite satisfies AICPA Trust Services Criteria (TSC) for Change Management, Security, and Processing Integrity in AI-assisted engineering.
+**Mapping aid only.** Regulated use is unsupported today, as stated in [`skills/autonomy-policy/SKILL.md`](../../skills/autonomy-policy/SKILL.md). Human legal review pending. This suite does not issue a SOC 2 report, provide an audit opinion, or establish that an organization meets AICPA Trust Services Criteria. Retrieved: 2026-12-18.
 
-## Summary for Auditors
+SOC 2 examinations are performed by CPA firms under AICPA professional standards. This page lists repository artifacts that could support a compliance owner's evidence-gathering discussion; it does not assert any control is designed or operating effectively.
 
-When engineers use AI coding assistants and autonomous agents, traditional SOC 2 change management controls often suffer from "rubber-stamp" reviews and missing audit trails. This suite restores auditor-verifiable controls directly in the git and CI workflow.
+Primary sources:
+- [AICPA and CIMA: System and Organization Controls (SOC) Suite of Services](https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services)
 
----
+## Illustrative mapping
 
-## Trust Services Criteria Mapping
+| Trust Services area | Possible repository artifact | Limit |
+|---|---|---|
+| Logical access and least privilege | `skills/autonomy-policy/` trust tiers and action catalog; CI workflow permissions | Trust tiers describe intended boundaries. Hosted access controls and branch protection must be configured and reviewed separately. |
+| Credential and secret protection | Local secret scan patterns in `skills/context-pack/scripts/check_brief.py`, `skills/spec-first/scripts/check_spec.py`, and `scripts/redgreen.py` | Regex scanners can miss secrets and do not replace secret management or key rotation. |
+| Change authorization | `skills/spec-first/` approval guidance and PR body evidence | The suite does not sign approvals or prove reviewer identity by itself. Hosted branch protection and platform review records remain the approval system of record. |
+| Pre-change testing | `skills/verify-and-evals/` red-to-green proof; lane `test_changes` evidence | Proves a local test-failure-then-pass record; does not prove test quality or complete coverage. |
+| Peer review | `skills/review-by-intent/` reviewer checklist and review notes | Reviewer guidance only. Whether a bot can approve or which reviewers are required depends on hosted platform settings, not on this repository. |
+| Rollout and rollback | Critical lane `## Rollout plan` evidence | Structural presence check only; does not execute or verify a rollback. |
+| Traceability | `skills/decision-trace/` trace blocks and commit trailers | Author-supplied records; not tamper-evident proof of reasoning. |
 
-| TSC Criteria | SOC 2 Requirement | SDLC Suite Control | Audit Evidence (Point to this) |
-|---|---|---|---|
-| **CC6.1** | Logical access and least privilege | `skills/autonomy-policy/`: Tiers define agent permissions; agents cannot merge code or alter branch protection | Action catalog (`action-catalog.md`), CI token permissions `contents: read` |
-| **CC6.6** | Boundaries, encryption, and credential protection | Automated secret scanners in `check_brief.py`, `check_spec.py`, and `redgreen.py`; zero secrets in traces | CI step logs; clean regex scans across all brief and spec submissions |
-| **CC6.8** | Preventing unauthorized code or data exfiltration | Sourced context packs (`skills/context-pack/`) with freshness windows and banned prompt injection phrases | `check_brief.py` validation report in CI |
-| **CC7.1** | Vulnerability detection and configuration monitoring | Automated CI gate (`scripts/evidence_check.py --ci`) and `scripts/doctor.py` repository health audits | CI run status (`evidence` job) and `python3 scripts/doctor.py` output |
-| **CC7.2** | Monitoring anomalies and security incidents | `skills/ship-and-observe/`: Loop runbooks for findings, flaky builds, and security incidents | Incident intent records and post-incident PRs with regression tests |
-| **CC8.1 (CM-1)** | Authorization of changes prior to implementation | `skills/spec-first/`: Spec approval before build on Standard and Critical changes | Signed spec amendment or approval trailer in PR description |
-| **CC8.1 (CM-2)** | Pre-implementation testing and verification | `skills/verify-and-evals/`: Red-to-green proof (`scripts/redgreen.py`) and required test diffs | CI check verifying `test_changes` in the PR diff |
-| **CC8.1 (CM-3)** | Peer review and segregation of duties | `skills/review-by-intent/`: Reviewer checklists; 2 human reviewers required on Critical changes; bot cannot approve | GitHub branch protection rule requiring peer approval; PR review notes |
-| **CC8.1 (CM-4)** | Emergency changes and rollback capability | `skills/ship-and-observe/`: Required `## Rollout plan` with explicit rollback commands and abort signals | PR body `## Rollout plan` on Critical changes |
-| **CC8.1 (CM-5)** | Complete traceability of change reasoning | `skills/decision-trace/`: Mandatory `## Trace` block logging agent, model, prompts, and rejected alternatives | Permanent PR description and commit history |
+## Compliance owner next steps
+
+Engage qualified auditors, map criteria against the current AICPA Trust Services Criteria, and obtain human legal and compliance review before making any control or audit claims.

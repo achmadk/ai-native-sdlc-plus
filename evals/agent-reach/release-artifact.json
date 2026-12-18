@@ -1,0 +1,21 @@
+{
+  "builds": 2,
+  "filename": "ai_native_sdlc_plus-0.3.0-py3-none-any.whl",
+  "limitations": [
+    "Built from the working tree after the release-preflight implementation; the shipped manifest payload matched the checked-out source at build time.",
+    "The offline smoke install used --no-index --no-deps in a temporary virtual environment outside the source checkout.",
+    "This record is build evidence only and does not authorize a tag or publication."
+  ],
+  "members_sha256": "a25255f589d3f2d9c9f3abcdcbcf6927324bd5f9445dbb45d82658b6b2272cdf",
+  "product_version": "0.3.0",
+  "reproducible": true,
+  "sha256": "25acf4677c0efd4fc08c8b5c2adfef37c4eafda639a90beb6186b1d1230e37e5",
+  "smoke": {
+    "entry_point": true,
+    "installed": true,
+    "record_integrity": true
+  },
+  "source_revision": "134af4a",
+  "verified_at": "2026-11-28T18:19:19.992496Z",
+  "version": 1
+}
