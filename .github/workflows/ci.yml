@@ -28,6 +28,24 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
 
+  proof-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Offline proof demo and focused contracts
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -B -m unittest tests.test_proof_demo -v
+          python -B examples/run_proof_demo.py --json > /tmp/proof-demo.json
+          python -B -c "import json; data=json.load(open('/tmp/proof-demo.json')); assert data['status'] == 'ok' and len(data['cases']) == 4"
+
   windows-install:
     runs-on: windows-latest
     strategy:

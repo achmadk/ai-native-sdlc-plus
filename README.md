@@ -10,6 +10,15 @@ Already using OpenSpec or Spec Kit? Keep that planning process while evaluating 
 
 ## Sixty-Second Gate Demo
 
+Run the repository proof demo with two commands (Python 3.8+ and Git only):
+
+```bash
+python -B -m unittest tests.test_proof_demo -v
+python -B examples/run_proof_demo.py
+```
+
+The demo creates temporary local Git repositories and runs the real `scripts/evidence_check.py --ci` for Lite, Standard, Critical, and an intentionally blocked Critical case. It prints normalized transcripts and states that the result is a mechanical gate result only; `Approved-by` stays blank and human approval is not claimed. It does not call GitHub, use credentials, or publish anything.
+
 This is a local replay of the missing-evidence failure mode seen on [PR #4](https://github.com/achmadk/ai-native-sdlc-plus/pull/4), not a new hosted PR or an exact replay of its event payload. It uses the recorded base/head below and a simplified empty PR body. Test files changed, but Critical evidence is still required.
 
 Prerequisites: run from an existing full-history toolkit checkout containing both revisions, with supported Python and Git installed. Cloning, installation, authentication, and hosted execution are outside the timing boundary. A missing ref or tool is a setup failure, not a successful demonstration of blocking.
