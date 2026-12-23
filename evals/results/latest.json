@@ -73,7 +73,7 @@
     ".gitattributes": "410d28ac512d274b0803fec436d92cb6cd383eefc52896499fd15c274fc83265",
     ".github/pull_request_template.md": "ce7698dd9a9dc4c1309bb913be7f827081bcca096c5bf3d3d222d1e03d36bcd9",
     ".github/workflows/gitleaks.yml": "7d9970eee58a2a28a85762174daa0a169f0f363925162144e178ca1ac46d5bc2",
-    ".github/workflows/sdlc-gate.yml": "9ab640548aba0f38274e15a873a48bca0e527e29ba90613bd9b8a490240dc3c6",
+    ".github/workflows/sdlc-gate.yml": "c09bfe44d18ab5343d7fb9c56debd031dee65a6750b63b65f31915509ca09147",
     "AGENTS.md": "991b39e867602ece5dec5c275960af4326b6b824d0c01f2d8981c2d2f9b5a49d",
     "LICENSE": "5693bba80088b193d8c575295e4685f91cfe21d39fca182dceb5cf6dbab81e4a",
     "adapters/ci/README.md": "2d7129c264fc5e61341cba2f3eff3289cd91ccd7556a36c9f6f3256400d6dd67",
