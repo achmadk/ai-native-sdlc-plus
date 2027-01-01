@@ -1,6 +1,10 @@
 # CHANGELOG
 
-## 0.3.0 (Unreleased)
+## 0.4.0 (Unreleased)
+
+- Package the repository as a Claude Code plugin with its own marketplace: the 10 skills plus `init`, `update` and `status` commands that run the bundled runtime. The manifest is left unversioned while this candidate is unreleased.
+
+## 0.3.0
 
 - Use shared `scripts/version.py` product identity for doctor, installed CLI, wheel filename, METADATA, and dist-info. Runtime installation ownership remains version 1.
 - Provide the standard-library installer, unified CLI, non-destructive lifecycle operations, and local offline wheel from the explicit runtime allowlist.
