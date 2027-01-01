@@ -2,8 +2,8 @@
 
 Lane: Standard
 Author: Achmad Kurnianto
-Status: draft
-Approved-by:
+Status: approved
+Approved-by: Achmad Kurnianto (@achmadk) (2027-01-01)
 
 ## Intent
 Claude Code users can install the skills and set up the gate runtime from this repository as a plugin.
