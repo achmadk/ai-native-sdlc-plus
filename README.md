@@ -69,6 +69,25 @@ npx skills add achmadk/ai-native-sdlc-plus --all  # every skill, every agent
 npx skills add achmadk/ai-native-sdlc-plus -g     # global, all projects
 ```
 
+### Claude Code plugin
+
+Inside Claude Code, add this repository as a marketplace and install the plugin:
+
+```text
+/plugin marketplace add achmadk/ai-native-sdlc-plus
+/plugin install ai-native-sdlc-plus@achmadk
+```
+
+The plugin provides the 10 skills (namespaced, for example `ai-native-sdlc-plus:ai-sdlc`) and three commands:
+
+| Command | What it does |
+|---|---|
+| `/ai-native-sdlc-plus:init` | Previews, then installs the gate runtime into the current project. Accepts `--agents`. |
+| `/ai-native-sdlc-plus:update` | Previews, then updates the project's copied runtime to the plugin's version. |
+| `/ai-native-sdlc-plus:status` | Read-only ownership and drift report. |
+
+Installing the plugin copies nothing into your project; `init` does, and it needs Python 3.8+ and Git. It does not activate git hooks or branch protection. Use either the plugin or `npx skills add` for Claude Code, not both, to avoid duplicate skills.
+
 ### Deterministic Scripts & CI Gate (No Node.js required)
 
 Run the installer from a toolkit checkout, supplying the target repository. Source paths are relative to the installer, not your working directory.

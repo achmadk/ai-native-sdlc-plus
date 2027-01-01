@@ -1,0 +1,15 @@
+{
+  "name": "achmadk",
+  "description": "Plugins by Achmad Kurnianto",
+  "owner": {
+    "name": "Achmad Kurnianto",
+    "url": "https://github.com/achmadk"
+  },
+  "plugins": [
+    {
+      "name": "ai-native-sdlc-plus",
+      "source": "./",
+      "description": "Lane-based SDLC skills and an installable evidence gate for coding agents."
+    }
+  ]
+}
