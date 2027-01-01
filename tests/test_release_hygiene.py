@@ -21,7 +21,7 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 VERSION_FILE = ROOT / "scripts" / "version.py"
 BUILD_WHEEL = ROOT / "scripts" / "build_wheel.py"
-EXPECTED_VERSION = "0.3.0"
+EXPECTED_VERSION = "0.4.0"
 
 
 class SharedVersionContract(unittest.TestCase):
@@ -69,9 +69,9 @@ class SharedVersionContract(unittest.TestCase):
         wheels = list(output.glob("*.whl"))
         self.assertEqual(len(wheels), 1)
         wheel = wheels[0]
-        self.assertEqual(wheel.name, "ai_native_sdlc_plus-0.3.0-py3-none-any.whl")
+        self.assertEqual(wheel.name, "ai_native_sdlc_plus-0.4.0-py3-none-any.whl")
         with zipfile.ZipFile(wheel) as archive:
-            dist_info = "ai_native_sdlc_plus-0.3.0.dist-info"
+            dist_info = "ai_native_sdlc_plus-0.4.0.dist-info"
             self.assertEqual({name.split("/")[0] for name in archive.namelist() if ".dist-info/" in name},
                              {dist_info})
             metadata = email.message_from_bytes(archive.read(dist_info + "/METADATA"))
@@ -148,7 +148,7 @@ class SharedVersionContract(unittest.TestCase):
 
     def test_version_reader_rejects_duplicate_computed_or_invalid_identity(self):
         module = self.version()
-        self.assertEqual(module.read_version(b'VERSION = "0.3.0"\n'), EXPECTED_VERSION)
+        self.assertEqual(module.read_version(b'VERSION = "0.4.0"\n'), EXPECTED_VERSION)
         for source in ('VERSION="0.3.0"\nVERSION="0.4.0"\n',
                        'VERSION=str("0.3.0")\n', 'VERSION="0.0.0.dev0"\n', 'VERSION=None\n'):
             with self.subTest(source=source):
@@ -218,7 +218,7 @@ class ChangelogContract(unittest.TestCase):
 
     def test_candidate_notes_do_not_backfill_tags_or_claim_native_coverage(self):
         candidates = [body for version, _, body in self.sections() if version == EXPECTED_VERSION]
-        self.assertEqual(len(candidates), 1, "expected one 0.3.0 candidate entry")
+        self.assertEqual(len(candidates), 1, "expected one 0.4.0 candidate entry")
         body = candidates[0].casefold()
         self.assertIn("native discovery", body)
         self.assertIn("separate evidence", body)
@@ -229,7 +229,7 @@ class ChangelogContract(unittest.TestCase):
     def test_version_guidance_identifies_shared_source_and_tag_boundary(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8").casefold()
         self.assertIn("scripts/version.py", readme)
-        self.assertIn("0.3.0", readme)
+        self.assertIn("0.4.0", readme)
         self.assertIn("unreleased", readme)
         self.assertIn("explicit tag authorization", readme)
         self.assertIn("release_preflight.py", readme)
@@ -292,7 +292,7 @@ class ReleasePreflightContract(unittest.TestCase):
         (root / "scripts").mkdir(parents=True)
         (root / "tests").mkdir()
         (root / "evals" / "results").mkdir(parents=True)
-        (root / "scripts" / "version.py").write_text('VERSION = "0.3.0"\n', encoding="utf-8")
+        (root / "scripts" / "version.py").write_text('VERSION = "%s"\n' % EXPECTED_VERSION, encoding="utf-8")
         (root / "scripts" / "app.py").write_text("VALUE = 1\n", encoding="utf-8")
         (root / "scripts" / "install-manifest.json").write_text(json.dumps({
             "version": 1,
@@ -306,8 +306,8 @@ class ReleasePreflightContract(unittest.TestCase):
         (root / "LICENSE").write_text("MIT\n", encoding="utf-8")
         (root / "tests" / "test_fixture.py").write_text("def test_ok():\n    assert True\n", encoding="utf-8")
         (root / "CHANGELOG.md").write_text(
-            "# CHANGELOG\n\n## 0.3.0 (Unreleased)\n\n- Candidate work.\n\n"
-            "## 0.1.1 (2026-10-02)\n\n- Previous release.\n", encoding="utf-8")
+            "# CHANGELOG\n\n## %s (Unreleased)\n\n- Candidate work.\n\n" % EXPECTED_VERSION
+            + "## 0.1.1 (2026-10-02)\n\n- Previous release.\n", encoding="utf-8")
         (root / "README.md").write_text("# Fixture\n", encoding="utf-8")
         self.git(root, "init", "-q")
         self.git(root, "config", "user.name", "Test")
@@ -471,7 +471,7 @@ class ReleasePreflightContract(unittest.TestCase):
         wheel = next(first.glob("*.whl"))
         rebuilt = next(second.glob("*.whl"))
         inspected = module.inspect_wheel(str(wheel), EXPECTED_VERSION)
-        self.assertEqual(inspected["filename"], "ai_native_sdlc_plus-0.3.0-py3-none-any.whl")
+        self.assertEqual(inspected["filename"], "ai_native_sdlc_plus-0.4.0-py3-none-any.whl")
         self.assertEqual(inspected["sha256"], hashlib.sha256(wheel.read_bytes()).hexdigest())
         self.assertNotIn("tests/test_release_hygiene.py", inspected["members"])
         self.assertNotIn("evals/results/latest.json", inspected["members"])
@@ -515,26 +515,26 @@ class ReleasePreflightContract(unittest.TestCase):
         module = self.module()
         root, _, candidate, _ = self.make_repo()
         self.assertEqual(module.validate_tag(str(root), EXPECTED_VERSION, candidate)["state"], "absent")
-        self.git(root, "tag", "-a", "v0.3.0", "-m", "collision")
+        self.git(root, "tag", "-a", "v" + EXPECTED_VERSION, "-m", "collision")
         with self.assertRaisesRegex(module.PreflightError, "already exists"):
             module.validate_tag(str(root), EXPECTED_VERSION, candidate)
-        self.git(root, "tag", "-d", "v0.3.0")
+        self.git(root, "tag", "-d", "v" + EXPECTED_VERSION)
 
         with self.assertRaisesRegex(module.PreflightError, "authorization"):
             module.plan_tag(str(root), EXPECTED_VERSION, candidate, None)
         authorization = self.work / "tag-authorization.json"
         authorization.write_text(json.dumps({
-            "tag_name": "v0.3.0", "candidate_sha": "0" * 40, "approved_by": "Fixture Owner",
+            "tag_name": "v" + EXPECTED_VERSION, "candidate_sha": "0" * 40, "approved_by": "Fixture Owner",
         }), encoding="utf-8")
         with self.assertRaisesRegex(module.PreflightError, "candidate"):
             module.plan_tag(str(root), EXPECTED_VERSION, candidate, str(authorization))
         authorization.write_text(json.dumps({
-            "tag_name": "v0.3.0", "candidate_sha": candidate, "approved_by": "Fixture Owner",
+            "tag_name": "v" + EXPECTED_VERSION, "candidate_sha": candidate, "approved_by": "Fixture Owner",
         }), encoding="utf-8")
         planned = module.plan_tag(str(root), EXPECTED_VERSION, candidate, str(authorization))
         self.assertIn("git", planned["command"])
-        self.assertIn("v0.3.0", planned["command"])
-        self.assertEqual(self.git(root, "tag", "--list", "v0.3.0").stdout.strip(), "")
+        self.assertIn("v" + EXPECTED_VERSION, planned["command"])
+        self.assertEqual(self.git(root, "tag", "--list", "v" + EXPECTED_VERSION).stdout.strip(), "")
 
     def test_preflight_reports_pass_offline_and_does_not_create_a_tag(self):
         module = self.module()
@@ -573,7 +573,7 @@ class ReleasePreflightContract(unittest.TestCase):
         self.assertEqual(report["status"], "pass")
         self.assertEqual(report["candidate_sha"], candidate)
         self.assertFalse(report["tag_created"])
-        self.assertEqual(self.git(root, "tag", "--list", "v0.3.0").stdout.strip(), "")
+        self.assertEqual(self.git(root, "tag", "--list", "v" + EXPECTED_VERSION).stdout.strip(), "")
 
         with self.assertRaisesRegex(module.PreflightError, "registration"):
             module.run_preflight(

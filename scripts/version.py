@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 import ast
 import re
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 
 
 def read_version(data):

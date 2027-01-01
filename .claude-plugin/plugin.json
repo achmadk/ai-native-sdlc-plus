@@ -1,5 +1,6 @@
 {
   "name": "ai-native-sdlc-plus",
+  "version": "0.4.0",
   "displayName": "AI-native SDLC Plus",
   "description": "Risk-proportional delivery for coding agents: skills that classify changes into Lite, Standard or Critical lanes and guide the evidence each one owes, plus commands to install the Python gate into a project.",
   "author": {

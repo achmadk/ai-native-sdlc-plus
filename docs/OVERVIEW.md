@@ -2,7 +2,7 @@
 
 Ten skills, one gate. The skills tell people and agents what to do; the gate checks that the evidence exists.
 
-The current product candidate is `0.3.0` (unreleased, as recorded in `scripts/version.py` and `CHANGELOG.md`). The repository also includes verification and release helpers that support the gate without changing its lane rules.
+The current product candidate is `0.4.0` (unreleased, as recorded in `scripts/version.py` and `CHANGELOG.md`). The repository also includes verification and release helpers that support the gate without changing its lane rules.
 
 ## The skills, by stage
 

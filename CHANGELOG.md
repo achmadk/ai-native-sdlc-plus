@@ -2,7 +2,10 @@
 
 ## 0.4.0 (Unreleased)
 
-- Package the repository as a Claude Code plugin with its own marketplace: the 10 skills plus `init`, `update` and `status` commands that run the bundled runtime. The manifest is left unversioned while this candidate is unreleased.
+- Package the repository as a Claude Code plugin with its own marketplace: the 10 skills plus `init`, `update` and `status` commands that run the bundled runtime. The plugin manifest is pinned to the canonical product version in `scripts/version.py`.
+- Native discovery of the packaged plugin and behavioral coverage in each declared client/version/surface require separate evidence; packing and generated-file tests alone do not establish support.
+- This candidate is not tagged or published. The exact release candidate, required native evidence, independent reviews, and tag authorization remain separate release gates.
+- Earlier cumulative patch rounds remain in `PATCH-NOTES.md`; their exact release chronology is not established here, and no historical release dates or tags are backfilled.
 
 ## 0.3.0
 
